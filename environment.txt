@@ -1,0 +1,53 @@
+# NASA Image Explorer Environment Configuration
+# Copy this file to .env and fill in your values
+
+# API Configuration
+ENVIRONMENT=development
+DEBUG=true
+SECRET_KEY=your-super-secret-key-here
+JWT_SECRET=your-jwt-secret-key-here
+
+# NASA API
+NASA_API_KEY=DEMO_KEY
+
+# Database Configuration  
+DATABASE_URL=postgresql://nasa_user:nasa_pass@localhost:5432/nasa_explorer
+DATABASE_POOL_SIZE=20
+DATABASE_MAX_OVERFLOW=30
+
+# Redis Configuration
+REDIS_URL=redis://localhost:6379
+REDIS_PASSWORD=
+
+# File Storage
+STORAGE_TYPE=local  # local, s3, gcs
+STORAGE_PATH=./data
+TILE_STORAGE_PATH=./tiles
+
+# AWS S3 (if using S3 storage)
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_REGION=us-east-1
+S3_BUCKET=nasa-image-tiles
+
+# Authentication
+OAUTH_GOOGLE_CLIENT_ID=
+OAUTH_GOOGLE_CLIENT_SECRET=
+OAUTH_GITHUB_CLIENT_ID=
+OAUTH_GITHUB_CLIENT_SECRET=
+
+# Performance
+MAX_UPLOAD_SIZE=500MB
+IMAGE_PROCESSING_WORKERS=4
+TILE_CACHE_SIZE=1000
+API_RATE_LIMIT=1000
+
+# Features
+ENABLE_AI_FEATURES=true
+ENABLE_COLLABORATION=true
+ENABLE_REAL_TIME=true
+AI_CONFIDENCE_THRESHOLD=0.7
+
+# External Services
+SENTRY_DSN=
+MONITORING_ENABLED=false

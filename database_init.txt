@@ -1,0 +1,317 @@
+-- NASA Image Explorer Database Initialization
+-- PostgreSQL with PostGIS extension
+
+-- Enable required extensions
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "postgis";
+CREATE EXTENSION IF NOT EXISTS "postgis_topology";
+
+-- Create enum types
+CREATE TYPE processing_status_enum AS ENUM ('pending', 'processing', 'completed', 'failed', 'cancelled');
+CREATE TYPE annotation_type_enum AS ENUM ('point', 'rectangle', 'polygon', 'freehand', 'text');
+CREATE TYPE mission_status_enum AS ENUM ('planned', 'active', 'completed', 'cancelled');
+CREATE TYPE user_role_enum AS ENUM ('user', 'moderator', 'admin', 'superuser');
+
+-- Create users table
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    full_name VARCHAR(100),
+    hashed_password VARCHAR(255),
+    is_active BOOLEAN DEFAULT true,
+    is_verified BOOLEAN DEFAULT false,
+    role user_role_enum DEFAULT 'user',
+    avatar_url VARCHAR(500),
+    last_login TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create missions table
+CREATE TABLE missions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    agency VARCHAR(50) DEFAULT 'NASA',
+    mission_type VARCHAR(50),
+    status mission_status_enum DEFAULT 'active',
+    launch_date DATE,
+    end_date DATE,
+    target_body VARCHAR(50),
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create cameras table  
+CREATE TABLE cameras (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    mission_id UUID REFERENCES missions(id) ON DELETE CASCADE,
+    name VARCHAR(50) NOT NULL,
+    full_name VARCHAR(200),
+    camera_type VARCHAR(50),
+    specifications JSONB DEFAULT '{}',
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create images table
+CREATE TABLE images (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    mission_id UUID REFERENCES missions(id),
+    camera_id UUID REFERENCES cameras(id),
+    uploader_id UUID REFERENCES users(id),
+
+    -- NASA/External IDs
+    nasa_id VARCHAR(100) UNIQUE,
+    external_id VARCHAR(100),
+
+    -- Temporal data
+    sol_number INTEGER,
+    earth_date DATE,
+    capture_timestamp TIMESTAMPTZ,
+
+    -- File information
+    original_url VARCHAR(500),
+    file_size BIGINT,
+    width INTEGER,
+    height INTEGER,
+    format VARCHAR(10),
+    checksum VARCHAR(64),
+
+    -- Tile configuration
+    tile_base_url VARCHAR(500),
+    tile_size INTEGER DEFAULT 256,
+    max_zoom_level INTEGER DEFAULT 18,
+    min_zoom_level INTEGER DEFAULT 0,
+    tile_format VARCHAR(10) DEFAULT 'jpg',
+
+    -- Geospatial data
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION,
+    elevation DOUBLE PRECISION,
+    location GEOMETRY(POINT, 4326),
+    coverage_area GEOMETRY(POLYGON, 4326),
+
+    -- Processing status
+    processing_status processing_status_enum DEFAULT 'pending',
+    processing_progress REAL DEFAULT 0.0,
+    processing_started_at TIMESTAMPTZ,
+    processing_completed_at TIMESTAMPTZ,
+    processing_log TEXT,
+
+    -- Metadata and classification
+    metadata JSONB DEFAULT '{}',
+    tags TEXT[],
+    keywords TEXT[],
+
+    -- Statistics
+    view_count INTEGER DEFAULT 0,
+    annotation_count INTEGER DEFAULT 0,
+    download_count INTEGER DEFAULT 0,
+
+    -- Timestamps
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+    -- Constraints
+    CONSTRAINT valid_dimensions CHECK (width > 0 AND height > 0),
+    CONSTRAINT valid_zoom_levels CHECK (min_zoom_level <= max_zoom_level)
+);
+
+-- Create image sequences table for time-series data
+CREATE TABLE image_sequences (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name VARCHAR(200) NOT NULL,
+    description TEXT,
+    sequence_type VARCHAR(50) DEFAULT 'time_series',
+    mission_id UUID REFERENCES missions(id),
+    location_bounds GEOMETRY(POLYGON, 4326),
+    temporal_resolution INTERVAL,
+    total_images INTEGER DEFAULT 0,
+    start_date TIMESTAMPTZ,
+    end_date TIMESTAMPTZ,
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create image sequence items table
+CREATE TABLE image_sequence_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    sequence_id UUID REFERENCES image_sequences(id) ON DELETE CASCADE,
+    image_id UUID REFERENCES images(id) ON DELETE CASCADE,
+    sequence_order INTEGER NOT NULL,
+    temporal_offset INTERVAL,
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE(sequence_id, sequence_order),
+    UNIQUE(sequence_id, image_id)
+);
+
+-- Create annotations table
+CREATE TABLE annotations (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    image_id UUID REFERENCES images(id) ON DELETE CASCADE,
+    creator_id UUID REFERENCES users(id),
+
+    -- Annotation geometry and type
+    annotation_type annotation_type_enum NOT NULL,
+    coordinates JSONB NOT NULL,
+    style_properties JSONB DEFAULT '{}',
+
+    -- Classification
+    category VARCHAR(50),
+    subcategory VARCHAR(100),
+    confidence_score REAL,
+
+    -- Verification
+    is_verified BOOLEAN DEFAULT false,
+    verified_by_id UUID REFERENCES users(id),
+    verified_at TIMESTAMPTZ,
+
+    -- AI/ML metadata
+    is_ai_generated BOOLEAN DEFAULT false,
+    ai_model_name VARCHAR(100),
+    ai_model_version VARCHAR(50),
+    ai_confidence REAL,
+
+    -- Content
+    title VARCHAR(200),
+    description TEXT,
+    notes TEXT,
+
+    -- Permissions
+    is_public BOOLEAN DEFAULT true,
+    allow_collaboration BOOLEAN DEFAULT true,
+
+    -- Statistics
+    view_count INTEGER DEFAULT 0,
+    like_count INTEGER DEFAULT 0,
+
+    -- Timestamps
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+    -- Constraints
+    CONSTRAINT valid_confidence CHECK (confidence_score >= 0 AND confidence_score <= 1),
+    CONSTRAINT valid_ai_confidence CHECK (ai_confidence >= 0 AND ai_confidence <= 1)
+);
+
+-- Create annotation history for collaboration
+CREATE TABLE annotation_history (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    annotation_id UUID REFERENCES annotations(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id),
+    action VARCHAR(50) NOT NULL, -- created, updated, deleted, verified
+    changes JSONB,
+    timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create feature detections table for AI results
+CREATE TABLE feature_detections (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    image_id UUID REFERENCES images(id) ON DELETE CASCADE,
+
+    -- Model information
+    model_name VARCHAR(100) NOT NULL,
+    model_version VARCHAR(50),
+    detection_timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+    -- Results
+    features_detected JSONB NOT NULL,
+    confidence_scores JSONB,
+    processing_time_seconds REAL,
+
+    -- Metadata
+    parameters JSONB DEFAULT '{}',
+    status VARCHAR(20) DEFAULT 'completed'
+);
+
+-- Create user sessions table
+CREATE TABLE user_sessions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    session_token VARCHAR(255) UNIQUE NOT NULL,
+    ip_address INET,
+    user_agent TEXT,
+    is_active BOOLEAN DEFAULT true,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    last_activity TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create audit log table
+CREATE TABLE audit_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id),
+    action VARCHAR(100) NOT NULL,
+    resource_type VARCHAR(50),
+    resource_id UUID,
+    details JSONB DEFAULT '{}',
+    ip_address INET,
+    user_agent TEXT,
+    timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create indexes for performance
+CREATE INDEX idx_images_mission_id ON images(mission_id);
+CREATE INDEX idx_images_nasa_id ON images(nasa_id);
+CREATE INDEX idx_images_processing_status ON images(processing_status);
+CREATE INDEX idx_images_capture_timestamp ON images(capture_timestamp);
+CREATE INDEX idx_images_earth_date ON images(earth_date);
+CREATE INDEX idx_images_location ON images USING GIST(location);
+CREATE INDEX idx_images_tags ON images USING GIN(tags);
+
+CREATE INDEX idx_annotations_image_id ON annotations(image_id);
+CREATE INDEX idx_annotations_creator_id ON annotations(creator_id);
+CREATE INDEX idx_annotations_category ON annotations(category);
+CREATE INDEX idx_annotations_is_public ON annotations(is_public);
+CREATE INDEX idx_annotations_created_at ON annotations(created_at);
+
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_username ON users(username);
+CREATE INDEX idx_users_is_active ON users(is_active);
+
+CREATE INDEX idx_missions_status ON missions(status);
+CREATE INDEX idx_missions_mission_type ON missions(mission_type);
+
+-- Create triggers for updated_at timestamps
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_images_updated_at BEFORE UPDATE ON images
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_annotations_updated_at BEFORE UPDATE ON annotations
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_missions_updated_at BEFORE UPDATE ON missions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Insert sample data
+INSERT INTO missions (name, description, mission_type, status, launch_date, target_body) VALUES
+('Mars 2020 Perseverance', 'Search for signs of ancient microbial life on Mars', 'rover', 'active', '2020-07-30', 'Mars'),
+('Mars Science Laboratory (Curiosity)', 'Assess Mars past habitability', 'rover', 'active', '2011-11-26', 'Mars'),
+('Hubble Space Telescope', 'Space-based optical telescope for deep space observation', 'telescope', 'active', '1990-04-24', 'Space'),
+('Landsat Program', 'Earth observation satellite program', 'satellite', 'active', '1972-07-23', 'Earth'),
+('Lunar Reconnaissance Orbiter', 'Lunar exploration and mapping mission', 'orbiter', 'active', '2009-06-18', 'Moon');
+
+-- Create sample users
+INSERT INTO users (email, username, full_name, role) VALUES
+('admin@nasa-explorer.org', 'admin', 'System Administrator', 'admin'),
+('researcher@nasa-explorer.org', 'researcher', 'Dr. Jane Smith', 'user'),
+('educator@nasa-explorer.org', 'educator', 'Prof. John Doe', 'user');
+
+COMMIT;

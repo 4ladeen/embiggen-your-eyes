@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Image Explorer - Real Mars Surface Panorama</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Spectacular Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-container">
+            <div class="nasa-logo">
+                <div class="logo-circle">
+                    <div class="nasa-text">NASA</div>
+                    <div class="orbit-ring ring-1"></div>
+                    <div class="orbit-ring ring-2"></div>
+                    <div class="orbit-ring ring-3"></div>
+                </div>
+            </div>
+            <div class="loading-text">
+                <div class="loading-message">Loading real Mars imagery...</div>
+                <div class="loading-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-percent">0%</div>
+                </div>
+            </div>
+        </div>
+        <div class="stars-background">
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+            <div class="star"></div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Top Navigation -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <div class="nasa-brand">
+                    <span class="brand-icon">🚀</span>
+                    <span class="brand-text">NASA Image Explorer</span>
+                </div>
+                <div class="breadcrumb">
+                    <span>Mars</span>
+                    <span class="separator">›</span>
+                    <span>Perseverance</span>
+                    <span class="separator">›</span>
+                    <span class="current">Real Surface Panorama</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="search-container">
+                    <input type="text" placeholder="Search Mars features..." class="search-input">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="nav-stats">
+                    <div class="stat-item">
+                        <span class="stat-icon">📸</span>
+                        <span class="stat-value">1,847</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">🎯</span>
+                        <span class="stat-value">3,421</span>
+                    </div>
+                </div>
+                <div class="user-avatar">👨‍🚀</div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Active Missions</h2>
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        <span>LIVE</span>
+                    </div>
+                </div>
+                
+                <div class="missions-container">
+                    <div class="mission-card active" data-mission="perseverance">
+                        <div class="mission-thumbnail">🚀</div>
+                        <div class="mission-info">
+                            <div class="mission-name">Mars 2020 Perseverance</div>
+                            <div class="mission-location">📍 Jezero Crater</div>
+                            <div class="mission-stats">
+                                <span class="stat">Sol 1234</span>
+                                <span class="stat status-active">Active</span>
+                            </div>
+                        </div>
+                        <div class="mission-glow"></div>
+                    </div>
+
+                    <div class="mission-card" data-mission="curiosity">
+                        <div class="mission-thumbnail">🤖</div>
+                        <div class="mission-info">
+                            <div class="mission-name">Curiosity Rover</div>
+                            <div class="mission-location">📍 Gale Crater</div>
+                            <div class="mission-stats">
+                                <span class="stat">Sol 4157</span>
+                                <span class="stat status-active">Active</span>
+                            </div>
+                        </div>
+                        <div class="mission-glow"></div>
+                    </div>
+
+                    <div class="mission-card" data-mission="hubble">
+                        <div class="mission-thumbnail">🔭</div>
+                        <div class="mission-info">
+                            <div class="mission-name">Hubble Space Telescope</div>
+                            <div class="mission-location">📍 Low Earth Orbit</div>
+                            <div class="mission-stats">
+                                <span class="stat">12,847 Images</span>
+                                <span class="stat status-active">Active</span>
+                            </div>
+                        </div>
+                        <div class="mission-glow"></div>
+                    </div>
+
+                    <div class="mission-card" data-mission="landsat">
+                        <div class="mission-thumbnail">🌍</div>
+                        <div class="mission-info">
+                            <div class="mission-name">Landsat Program</div>
+                            <div class="mission-location">📍 Earth Orbit</div>
+                            <div class="mission-stats">
+                                <span class="stat">847K Images</span>
+                                <span class="stat status-active">Active</span>
+                            </div>
+                        </div>
+                        <div class="mission-glow"></div>
+                    </div>
+                </div>
+
+                <div class="ai-features">
+                    <h3>AI Detections</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-color" style="background: #FF6B6B;"></div>
+                            <div class="feature-info">
+                                <span class="feature-name">Ancient River Channels</span>
+                                <span class="feature-count">23 detected</span>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-color" style="background: #4ECDC4;"></div>
+                            <div class="feature-info">
+                                <span class="feature-name">Sedimentary Layers</span>
+                                <span class="feature-count">15 detected</span>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-color" style="background: #45B7D1;"></div>
+                            <div class="feature-info">
+                                <span class="feature-name">Delta Formation</span>
+                                <span class="feature-count">8 detected</span>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-color" style="background: #96CEB4;"></div>
+                            <div class="feature-info">
+                                <span class="feature-name">Rock Formations</span>
+                                <span class="feature-count">31 detected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Image Viewer -->
+            <div class="image-viewer-container">
+                <div class="viewer-header">
+                    <div class="image-title">
+                        <h1>REAL Mars Surface - Perseverance Rover Panorama</h1>
+                        <div class="image-meta">
+                            <span class="meta-item">📅 Authentic NASA Photo</span>
+                            <span class="meta-item">📍 Jezero Crater</span>
+                            <span class="meta-item">📷 MASTCAM-Z</span>
+                            <span class="meta-item">🔍 Zoom & Explore</span>
+                        </div>
+                    </div>
+                    <div class="viewer-controls">
+                        <button class="control-btn" id="zoomOut">🔍−</button>
+                        <button class="control-btn" id="zoomReset">⌂</button>
+                        <button class="control-btn" id="zoomIn">🔍+</button>
+                        <button class="control-btn" id="annotateBtn">✏️</button>
+                        <button class="control-btn" id="fullscreenBtn">⛶</button>
+                    </div>
+                </div>
+
+                <div class="image-viewer" id="imageViewer">
+                    <div class="mars-surface" id="marsImage">
+                        <!-- Subtle overlay layers for atmospheric effects -->
+                        <div class="surface-layer layer-1"></div>
+                        <div class="surface-layer layer-2"></div>
+                        <div class="surface-layer layer-3"></div>
+                        
+                        <!-- Interactive Annotations on Real Mars Image -->
+                        <div class="annotation annotation-rectangle" style="left: 35%; top: 30%; width: 5%; height: 7%;" data-id="geo_001">
+                            <div class="annotation-marker"></div>
+                            <div class="annotation-popup hidden">
+                                <h4>Ancient River Channel</h4>
+                                <p>Evidence of ancient water flow carved into the Martian surface</p>
+                                <div class="confidence">Confidence: 94%</div>
+                            </div>
+                        </div>
+
+                        <div class="annotation annotation-point" style="left: 65%; top: 45%;" data-id="geo_002">
+                            <div class="annotation-marker"></div>
+                            <div class="annotation-popup hidden">
+                                <h4>Sedimentary Rock Layers</h4>
+                                <p>Visible stratification indicating ancient climate changes</p>
+                                <div class="confidence">Confidence: 87%</div>
+                            </div>
+                        </div>
+
+                        <div class="annotation annotation-polygon" style="left: 25%; top: 60%; width: 4%; height: 6%;" data-id="geo_003">
+                            <div class="annotation-marker"></div>
+                            <div class="annotation-popup hidden">
+                                <h4>Delta Formation</h4>
+                                <p>Ancient river delta deposits - key evidence for past water</p>
+                                <div class="confidence">Confidence: 91%</div>
+                            </div>
+                        </div>
+
+                        <div class="annotation annotation-point" style="left: 50%; top: 25%;" data-id="geo_004">
+                            <div class="annotation-marker"></div>
+                            <div class="annotation-popup hidden">
+                                <h4>Crater Rim</h4>
+                                <p>Jezero Crater rim visible in the distance</p>
+                                <div class="confidence">Confidence: 98%</div>
+                            </div>
+                        </div>
+
+                        <div class="annotation annotation-rectangle" style="left: 75%; top: 55%; width: 3%; height: 4%;" data-id="geo_005">
+                            <div class="annotation-marker"></div>
+                            <div class="annotation-popup hidden">
+                                <h4>Boulder Field</h4>
+                                <p>Large rocks scattered across the Martian terrain</p>
+                                <div class="confidence">Confidence: 89%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Minimap showing real Mars image thumbnail -->
+                    <div class="minimap">
+                        <div class="minimap-view"></div>
+                        <div class="minimap-viewport"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Timeline -->
+        <div class="timeline-container">
+            <div class="timeline-header">
+                <div class="timeline-title">Mission Timeline - Real Mars Photos</div>
+                <div class="timeline-controls">
+                    <button class="timeline-btn" id="playBtn">▶️</button>
+                    <button class="timeline-btn" id="prevBtn">⏮️</button>
+                    <button class="timeline-btn" id="nextBtn">⏭️</button>
+                </div>
+            </div>
+            <div class="timeline-scrubber">
+                <div class="timeline-track">
+                    <div class="timeline-progress"></div>
+                    <div class="timeline-items">
+                        <div class="timeline-item" data-sol="1230">
+                            <div class="item-marker"></div>
+                            <div class="item-label">
+                                <div class="item-emoji">🌅</div>
+                                <div class="item-text">Sol 1230</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-sol="1231">
+                            <div class="item-marker"></div>
+                            <div class="item-label">
+                                <div class="item-emoji">☀️</div>
+                                <div class="item-text">Sol 1231</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-sol="1232">
+                            <div class="item-marker"></div>
+                            <div class="item-label">
+                                <div class="item-emoji">🌆</div>
+                                <div class="item-text">Sol 1232</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-sol="1233">
+                            <div class="item-marker"></div>
+                            <div class="item-label">
+                                <div class="item-emoji">🌙</div>
+                                <div class="item-text">Sol 1233</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item active" data-sol="1234">
+                            <div class="item-marker"></div>
+                            <div class="item-label">
+                                <div class="item-emoji">📸</div>
+                                <div class="item-text">Sol 1234</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
